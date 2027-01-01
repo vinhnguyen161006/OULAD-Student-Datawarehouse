@@ -1,5 +1,5 @@
 {
-  "name": "Module Performance Matrix",
+  "name": "04 - Module Performance Matrix",
   "description": "So sánh hiệu năng giữa các module và kỳ học (pass rate, độ dài, VLE engagement).",
   "cards": [
     {
@@ -127,7 +127,7 @@
     {
       "type": "text",
       "display": "text",
-      "text": "### 🟢 Recommended Actions\n\n1. **Curriculum review cho 2 module có pass rate < 50%** — workshop với giảng viên + sample content audit\n2. **Best practice sharing** — module top performer chia sẻ pedagogy với module yếu\n3. **VLE engagement target**: module có click thấp cần activity hấp dẫn hơn (forum, gamification)\n4. **Theo dõi inter-presentation variance** — nếu 1 module pass rate dao động lớn giữa các kỳ → có yếu tố ngoài (giảng viên, cohort khác nhau)",
+      "text": "### 🟢 Recommended Actions\n\n1. **Curriculum review cho CCC (pass rate < 50% cả 2 kỳ 2014) và DDD (52.4%)** — workshop với giảng viên + sample content audit\n2. **Best practice sharing** — module top performer chia sẻ pedagogy với module yếu\n3. **VLE engagement target**: module có click thấp cần activity hấp dẫn hơn (forum, gamification)\n4. **Theo dõi inter-presentation variance** — nếu 1 module pass rate dao động lớn giữa các kỳ → có yếu tố ngoài (giảng viên, cohort khác nhau)",
       "position": {"row": 26, "col": 0, "size_x": 24, "size_y": 5}
     }
   ]

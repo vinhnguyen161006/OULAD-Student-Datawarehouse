@@ -1,5 +1,5 @@
 {
-  "name": "00 — Executive Summary",
+  "name": "00 - Executive Summary",
   "description": "Báo cáo cấp điều hành: đi từ Big Picture → Vấn đề → Chẩn đoán → Đề xuất hành động.",
   "cards": [
     {
@@ -164,7 +164,7 @@
     {
       "type": "text",
       "display": "text",
-      "text": "### 💡 Action 1 — Targeted Tutoring cho IMD 0-30%\nNếu nâng pass rate của nhóm IMD 0-30% ngang IMD 50%+ qua chương trình tutoring sớm:\n→ **+520 sinh viên Pass / năm** (giả định 5,000 SV trong nhóm × +10pt).\n\n### 💡 Action 2 — Module Review cho 2 module yếu nhất\nReview lại curriculum + assessment difficulty của 2 module có pass rate < 50% — tiềm năng nâng tỉ lệ chung **+3-5pt**.\n\n### 💡 Action 3 — Early Warning System\n**8,521 sinh viên** đang ở danh sách high-risk. Ưu tiên can thiệp sớm cho top 100 (xem bảng dưới) — cohort có nhiều submission rủi ro nhất.\n\n### 💡 Action 4 — Disability Support\nPass rate nhóm disability=Y thấp hơn ~8pt. Cần tài nguyên hỗ trợ chuyên biệt.",
+      "text": "### 💡 Action 1 — Targeted Tutoring cho IMD 0-30%\nNếu nâng pass rate của nhóm IMD 0-30% ngang IMD 50%+ qua chương trình tutoring sớm:\n→ **+520 sinh viên Pass / năm** (giả định 5,000 SV trong nhóm × +10pt).\n\n### 💡 Action 2 — Module Review cho CCC và DDD\nModule CCC có pass rate < 50% ở cả 2 kỳ 2014 (48.9% và 49.0%), DDD thấp nhất tiếp theo (52.4%). Review lại curriculum + assessment difficulty — tiềm năng nâng tỉ lệ chung **+3-5pt**.\n\n### 💡 Action 3 — Early Warning System\n**8,521 sinh viên** đang ở danh sách high-risk. Ưu tiên can thiệp sớm cho top 100 (xem bảng dưới) — cohort có nhiều submission rủi ro nhất.\n\n### 💡 Action 4 — Disability Support\nPass rate nhóm disability=Y thấp hơn ~8pt. Cần tài nguyên hỗ trợ chuyên biệt.",
       "position": {"row": 31, "col": 0, "size_x": 24, "size_y": 6}
     },
     {
