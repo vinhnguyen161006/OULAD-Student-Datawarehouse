@@ -2,7 +2,7 @@
 
 ## setup-data: Tải dữ liệu OULAD về data/raw/ (chạy lần đầu sau khi clone)
 setup-data:
-	powershell -ExecutionPolicy Bypass -File download_data.ps1
+	powershell -ExecutionPolicy Bypass -File scripts/download_data.ps1
 
 ## upload-data: Upload 7 CSV từ data/raw/ lên MinIO oulad-bronze bucket
 upload-data:
