@@ -18,9 +18,9 @@ jobs:
     name: Python lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -31,15 +31,15 @@ jobs:
         run: ruff check dags scripts
 
   # ============================================================
-  # dbt parse + compile (offline — không cần DB)
+  # dbt parse + compile (offline, no database required)
   # ============================================================
   dbt-validate:
     name: dbt parse + compile
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -59,7 +59,7 @@ jobs:
             --profiles-dir dbt_student
 
   # ============================================================
-  # dbt build + test (integration — chạy thật trên MySQL service)
+  # dbt build + test (integration, against a MySQL service)
   # ============================================================
   dbt-build-test:
     name: dbt build + test (MySQL)
@@ -78,9 +78,9 @@ jobs:
           --health-timeout=5s
           --health-retries=10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -101,13 +101,18 @@ jobs:
         run: |
           mysql -h 127.0.0.1 -P 3306 -uroot -prootpassword < docker/mysql/init.sql
           mysql -h 127.0.0.1 -P 3306 -uroot -prootpassword student_dwh <<'SQL'
-            INSERT INTO Dim_Course VALUES ('AAA','2013J',268);
-            INSERT INTO Dim_Student VALUES (1,'M','East','HE Qualification','0-10%','35-55','N',0,60);
-            INSERT INTO Dim_Assessment VALUES (1001,'AAA','2013J','TMA',10.0,30);
-            INSERT INTO Fact_Performance (id_student,code_module,code_presentation,id_assessment,score,total_clicks,final_result,score_vs_avg,risk_group)
-              VALUES (1,'AAA','2013J',1001,75.0,420,'Pass',5.0,'Low');
-            INSERT INTO Fact_Performance (id_student,code_module,code_presentation,id_assessment,score,total_clicks,final_result,score_vs_avg,risk_group)
-              VALUES (1,'AAA','2013J',1001,40.0,80,'Fail',-30.0,'High');
+            INSERT INTO Dim_Course (course_key, code_module, code_presentation, module_presentation_length)
+              VALUES (1, 'AAA', '2013J', 268);
+            INSERT INTO Dim_Student (student_key, id_student, gender, region, highest_education, imd_band, age_band, disability, num_of_prev_attempts, studied_credits)
+              VALUES (1, 1, 'M', 'East Anglian Region', 'HE Qualification', '0-10%', '35-55', 'N', 0, 60);
+            INSERT INTO Dim_Assessment (assessment_key, id_assessment, code_module, assessment_type, weight, day_due)
+              VALUES (1, 1001, 'AAA', 'TMA', 10.0, 30),
+                     (2, 1002, 'AAA', 'TMA', 20.0, 60);
+            -- Dim_Time is seeded by init.sql
+            INSERT INTO Fact_Performance (student_key, course_key, assessment_key, time_key, score, total_clicks, final_result, score_vs_avg, risk_group)
+              SELECT 1, 1, 1, time_key, 75.0, 420, 'Pass', 5.0, 'Low' FROM Dim_Time WHERE code_presentation = '2013J'
+              UNION ALL
+              SELECT 1, 1, 2, time_key, 40.0, 80, 'Pass', -30.0, 'High' FROM Dim_Time WHERE code_presentation = '2013J';
           SQL
 
       - name: dbt build (run + test)
@@ -129,30 +134,30 @@ jobs:
     name: Airflow DAG validation
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
       - name: Install Airflow
         run: |
           pip install --upgrade pip
+          # Upstream constraints pin the Spark provider to 4.8.1; the Docker image uses 4.9.0
+          curl -fsSL "https://raw.githubusercontent.com/apache/airflow/constraints-2.9.2/constraints-3.11.txt" \
+            | grep -v "^apache-airflow-providers-apache-spark==" > /tmp/constraints.txt
           pip install "apache-airflow==2.9.2" \
             "apache-airflow-providers-apache-spark==4.9.0" \
             "apache-airflow-providers-mysql==5.6.1" \
-            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.9.2/constraints-3.11.txt"
+            --constraint /tmp/constraints.txt
 
       - name: Import all DAGs (catch syntax + cycle errors)
+        env:
+          AIRFLOW_HOME: ${{ github.workspace }}/.airflow
+          AIRFLOW__CORE__DAGS_FOLDER: ${{ github.workspace }}/dags
+          AIRFLOW__CORE__LOAD_EXAMPLES: "false"
         run: |
-          export AIRFLOW_HOME=$PWD/.airflow
-          mkdir -p $AIRFLOW_HOME
           airflow db migrate
-          AIRFLOW__CORE__DAGS_FOLDER=$PWD/dags airflow dags list
-          # Fail if any DAG has import errors
-          AIRFLOW__CORE__DAGS_FOLDER=$PWD/dags airflow dags list-import-errors > /tmp/errors.txt
-          if [ -s /tmp/errors.txt ] && grep -q . /tmp/errors.txt; then
-            echo "DAG import errors found:"
-            cat /tmp/errors.txt
-            exit 1
-          fi
+          airflow dags list
+          # Exits with code 1 if any DAG fails to import
+          airflow dags list-import-errors
